@@ -687,12 +687,12 @@ const desktopMedia =
     width: 33.333%;
     background: linear-gradient(
       to right,
-      rgba(0, 0, 0, 0.55) 0%,
-      rgba(0, 0, 0, 0.55) 75%,
+      rgba(0, 0, 0, 0.42) 0%,
+      rgba(0, 0, 0, 0.42) 65%,
       rgba(0, 0, 0, 0) 100%
     );
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 260ms ease;
     pointer-events: none;
   }
 
@@ -708,10 +708,10 @@ const desktopMedia =
     width: calc(33.333% * 0.75 - var(--home-pad));
     container-type: inline-size;
     opacity: 0;
-    transition: opacity 200ms ease;
+    transition: opacity 260ms ease;
     pointer-events: none;
   }
-
+  
   .home-project-title-text {
     font-size: clamp(
       2.25rem,
@@ -719,13 +719,13 @@ const desktopMedia =
       8rem
     );
     line-height: 1.02;
-    letter-spacing: -0.02em;
+    letter-spacing: -0.025em;
     font-weight: 400;
     text-align: left;
     overflow-wrap: anywhere;
     text-wrap: balance;
     color: #fff;
-    text-shadow: 0 1px 12px rgba(0, 0, 0, 0.5);
+    text-shadow: none;
   }
 
   .home-desktop[data-zone='left'] .home-slide.is-active .home-scrim,

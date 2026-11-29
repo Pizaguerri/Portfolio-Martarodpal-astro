@@ -1,81 +1,131 @@
 /* =========================================
-   INTER (Variable Font instalada manualmente)
+   NAVEGACIÓN, TÍTULOS E INTERFAZ
    ========================================= */
+
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Switzer';
   font-style: normal;
-  font-weight: 100 900; /* Rango de pesos (variable) */
+  font-weight: 200 900;
   font-display: swap;
-  src: url('/fonts/inter-latin-standard-normal.woff2') format('woff2');
+  src: url('/fonts/Switzer-Variable.ttf') format('truetype');
 }
 
 @font-face {
-  font-family: 'Inter';
+  font-family: 'Switzer';
   font-style: italic;
-  font-weight: 100 900; /* Rango de pesos (variable) */
+  font-weight: 200 900;
   font-display: swap;
-  src: url('/fonts/inter-latin-standard-italic.woff2') format('woff2');
+  src: url('/fonts/Switzer-VariableItalic.ttf') format('truetype');
 }
 
 /* =========================================
-   APLICACIÓN DE FUENTES
+   TEXTOS DE LECTURA
    ========================================= */
 
-/* 1. Fuente base para todo el cuerpo */
-body,
-.site-title,
-.main-nav a,
-#menu a,
-hgroup h1,
-hgroup h2,
-hgroup p,
-.card > div > h2,
-.home-row-title,
-.index-section-title,
-.selected-header h1,
-.cover-overlay h1,
-.cover-overlay p,
-.editorial-text h3,
-.editorial-tag,
-.editorial-meta,
-.footer-col h4,
-.footer-bottom,
-.print-request-button,
-.prose {
-  font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+@font-face {
+  font-family: 'Office Code Pro';
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url('/fonts/office-code/officecodepro-light.otf') format('opentype');
 }
 
-/* 2. Si quieres usar Bodoni Moda para los títulos, configúrala así */
-.project-sidebar h1,
-.project-header h1 {
-  /* Descomenta la siguiente línea si has descargado Bodoni Moda */
-  /* font-family: 'Bodoni Moda', serif; */ 
-  font-weight: 600;
-  letter-spacing: -0.01em;
+@font-face {
+  font-family: 'Office Code Pro';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/office-code/officecodepro-regular.otf') format('opentype');
 }
 
-/* 3. Ajustes de pesos */
-.site-title,
+@font-face {
+  font-family: 'Office Code Pro';
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url('/fonts/office-code/officecodepro-medium.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Office Code Pro';
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url('/fonts/office-code/officecodepro-bold.otf') format('opentype');
+}
+
+@font-face {
+  font-family: 'Office Code Pro';
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url('/fonts/office-code/officecodepro-regularitalic.otf') format('opentype');
+}
+
+
+/* =========================================
+   APLICACIÓN TIPOGRÁFICA
+   ========================================= */
+
+/* Base general */
+
+body {
+  font-family: 'Switzer', sans-serif;
+  font-weight: 400;
+}
+
+/* Navegación */
+
+.main-nav,
 .main-nav a,
-#menu a,
-hgroup h1,
-hgroup h2,
-hgroup p,
-.card > div > h2,
-.home-row-title,
-.index-section-title,
-.selected-header h1,
-.cover-overlay h1,
-.cover-overlay p,
-.editorial-text h3,
-.editorial-tag,
-.footer-col h4 {
+#menu,
+#menu a {
+  font-family: 'Switzer', sans-serif;
   font-weight: 500;
 }
 
-.editorial-meta,
+/* Títulos y encabezados */
+
+h1,
+h2,
+h3,
+h4,
+.site-title,
+.home-row-title,
+.index-section-title,
+.selected-header h1,
+.project-header h1,
+.project-sidebar h1,
+.editorial-text h3,
+.editorial-tag,
+.card > div > h2 {
+  font-family: 'Switzer', sans-serif;
+  font-weight: 700;
+}
+
+/* Títulos de proyectos: tamaño ligeramente mayor */
+
+.project-header h1,
+.project-sidebar h1,
+.home-row-title,
+.card > div > h2 {
+  font-size: 1.15em;
+}
+
+/* Cuerpo de lectura */
+
+.prose,
+.editorial-text,
+.editorial-meta {
+  font-family: 'Office Code Pro', monospace;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+/* Footer */
+
 .footer-bottom,
-.print-request-button,
 .copyright {
+  font-family: 'Switzer', sans-serif;
   font-weight: 400;
 }

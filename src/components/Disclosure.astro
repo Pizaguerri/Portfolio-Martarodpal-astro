@@ -7,13 +7,13 @@ interface Props {
 const { title } = Astro.props;
 ---
 
-<details class="disclosure">
-  <summary class="disclosure__heading">{title}</summary>
+<section class="disclosure">
+  <h2 class="disclosure__heading">{title}</h2>
 
   <div class="disclosure__content">
     <slot />
   </div>
-</details>
+</section>
 
 <style>
   .disclosure {
@@ -28,11 +28,6 @@ const { title } = Astro.props;
     letter-spacing: 0.05em;
     color: var(--text-1);
     text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .disclosure__heading::marker {
-    color: var(--text-1);
   }
 
   .disclosure__content {

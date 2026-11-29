@@ -43,8 +43,8 @@ const visibleSections = sections.filter(
 {visibleSections.length > 0 && (
   <div class="cv">
     {visibleSections.map((section) => (
-      <details class="cv__section">
-        <summary class="cv__heading">{section.label}</summary>
+      <section class="cv__section">
+        <h2 class="cv__heading">{section.label}</h2>
 
         <div class="cv__content">
           <ul class="cv__list">
@@ -53,70 +53,10 @@ const visibleSections = sections.filter(
             ))}
           </ul>
         </div>
-      </details>
+      </section>
     ))}
   </div>
 )}
-
-<script>
-  const sections = document.querySelectorAll<HTMLDetailsElement>('.cv__section');
-
-  sections.forEach((section) => {
-    const summary = section.querySelector('summary');
-
-    if (!summary) return;
-
-    let pinned = false;
-    let hoverTimer: ReturnType<typeof setTimeout> | undefined;
-    let closeTimer: ReturnType<typeof setTimeout> | undefined;
-
-    const isDesktop = window.matchMedia(
-      '(min-width: 769px) and (hover: hover) and (pointer: fine)'
-    );
-
-    section.addEventListener('pointerenter', () => {
-      if (!isDesktop.matches || pinned) return;
-
-      clearTimeout(closeTimer);
-
-      hoverTimer = setTimeout(() => {
-        section.open = true;
-      }, 250);
-    });
-
-    section.addEventListener('pointerleave', () => {
-      if (!isDesktop.matches || pinned) return;
-
-      clearTimeout(hoverTimer);
-
-      closeTimer = setTimeout(() => {
-        section.open = false;
-      }, 200);
-    });
-
-    summary.addEventListener('click', (event) => {
-      event.preventDefault();
-
-      clearTimeout(hoverTimer);
-      clearTimeout(closeTimer);
-
-      if (pinned) {
-        pinned = false;
-        section.open = false;
-      } else {
-        pinned = true;
-        section.open = true;
-      }
-    });
-
-    isDesktop.addEventListener('change', () => {
-      clearTimeout(hoverTimer);
-      clearTimeout(closeTimer);
-      pinned = false;
-      section.open = false;
-    });
-  });
-</script>
 
 <style>
   .cv {
@@ -135,40 +75,19 @@ const visibleSections = sections.filter(
     letter-spacing: 0.05em;
     color: var(--text-1);
     text-transform: uppercase;
-    cursor: pointer;
-  }
-
-  .cv__heading::marker {
-    color: var(--text-1);
   }
 
   .cv__content {
-    display: grid;
-    grid-template-rows: 0fr;
-    opacity: 0;
-    transition:
-      grid-template-rows 0.4s ease,
-      opacity 0.35s ease;
-  }
-
-  .cv__section[open] .cv__content {
-    grid-template-rows: 1fr;
     opacity: 1;
   }
 
   .cv__list {
-    min-height: 0;
-    overflow: hidden;
     display: flex;
     flex-direction: column;
     gap: 0.4rem;
     list-style: none;
     margin: 0;
-    padding: 0;
-  }
-
-  .cv__section[open] .cv__list {
-    padding-bottom: 1rem;
+    padding: 0 0 1rem;
   }
 
   .cv__list li {
@@ -177,11 +96,5 @@ const visibleSections = sections.filter(
     font-size: 0.85rem;
     line-height: 1.4;
     color: var(--text-2);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .cv__content {
-      transition: none;
-    }
   }
 </style>
