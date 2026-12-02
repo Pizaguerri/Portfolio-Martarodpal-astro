@@ -10,11 +10,16 @@ const t = useTranslations("ca");
 const imageExtensions = /\.(jpg|jpeg|png|webp)$/i;
 
 function getCover(collection, slug, declaredCover) {
-    const folder = `${collection}/${slug.toLowerCase()}/`;
+    // Elimina /index cuando la colección utiliza index.md.
+    const normalizedSlug = slug
+        .replace(/\/index$/i, "")
+        .replace(/\/+$/, "");
+
+    const folder = `${collection}/${normalizedSlug}/`.toLowerCase();
     const normalizedCover = declaredCover?.trim().toLowerCase();
 
     const images = mediaManifest.filter((image) => {
-        const path = image.path.toLowerCase();
+        const path = image.path.replace(/\\/g, "/").toLowerCase();
 
         return path.startsWith(folder) && imageExtensions.test(path);
     });
@@ -24,11 +29,13 @@ function getCover(collection, slug, declaredCover) {
     if (normalizedCover) {
         cover = images.find(
             (image) =>
-                image.path.toLowerCase().split("/").pop() === normalizedCover,
+                image.path.replace(/\\/g, "/").toLowerCase().split("/").pop() === normalizedCover
         );
     } else {
         cover = images.find((image) =>
-            /^cover\.(jpg|jpeg|png|webp)$/i.test(image.path.split("/").pop()),
+            /^cover\.(jpg|jpeg|png|webp)$/i.test(
+                image.path.split("/").pop()
+            )
         );
     }
 
@@ -40,7 +47,6 @@ function getCover(collection, slug, declaredCover) {
         height: cover.height,
     };
 }
-
 function formatDate(date) {
     const month = String(date.getMonth() + 1).padStart(2, "0");
     const year = date.getFullYear();

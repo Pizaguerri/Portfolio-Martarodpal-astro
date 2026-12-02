@@ -336,6 +336,12 @@
     "sha256": "a9ac62b17e5f730d01b86acd1c8136f534864fa675f588cce514014e50468f80"
   },
   {
+    "path": "work/Selected/cover.jpg",
+    "width": 1600,
+    "height": 1544,
+    "sha256": "271dbe59af823f23030ba4c746c0c502705a475a8a4467bb3df1df2cf8f339f7"
+  },
+  {
     "path": "work/Selected/logo.jpg",
     "width": 2560,
     "height": 2543,
