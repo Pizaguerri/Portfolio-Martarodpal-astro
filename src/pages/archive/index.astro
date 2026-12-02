@@ -1,3 +1,4 @@
+
 ---
 import { getCollection } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
@@ -74,13 +75,13 @@ const projectItems = projects.map((project) => {
         description: getDescription(project.data.description),
         date: project.data.date ?? null,
         type: isGallery ? "gallery" : "project",
-        typeLabel: isGallery ? t("archive.gallery") : t("archive.project"),
         href: `/work/${slug}`,
         image: getCover("work", slug, project.data.cover),
         tags: project.data.tags ?? [],
     };
 });
 
+// Las galerías se muestran al principio del Archive.
 const galleryItems = projectItems
     .filter((item) => item.type === "gallery")
     .sort((a, b) => {
@@ -90,6 +91,7 @@ const galleryItems = projectItems
         return b.date.valueOf() - a.date.valueOf();
     });
 
+// Los proyectos normales forman la cronología.
 const allItems = projectItems.filter((item) => item.type !== "gallery");
 
 const datedItems = allItems
@@ -121,7 +123,12 @@ const yearGroups = years.map((year) => ({
                     <h2 id="heading-collections">{t("archive.galleries")}</h2>
                 </div>
 
-                <div class="collections-content">
+                <div
+                    class:list={[
+                        "collections-content",
+                        { "collections-content-single": galleryItems.length === 1 },
+                    ]}
+                >
                     {galleryItems.map((item) => (
                         <article
                             class:list={[
@@ -156,9 +163,11 @@ const yearGroups = years.map((year) => ({
 
                                     <h3>{item.title}</h3>
 
-                                    <span class="chronology-type chronology-type-gallery">
-                                        {t("archive.gallery")}
-                                    </span>
+                                    <div class="chronology-tags">
+                                        <span class="chronology-tag chronology-type-gallery">
+                                            {t("archive.gallery")}
+                                        </span>
+                                    </div>
 
                                     {item.description && (
                                         <p>{item.description}</p>
@@ -171,152 +180,158 @@ const yearGroups = years.map((year) => ({
             </section>
         )}
 
-        <div class="chronology">
-            {yearGroups.map((group) => (
-                <section
-                    class="chronology-year"
-                    id={`year-${group.year}`}
-                    data-chronology-section
-                    aria-labelledby={`heading-${group.year}`}
-                >
-                    <div class="chronology-year-marker">
-                        <a
-                            class="chronology-marker-link"
-                            href={`#year-${group.year}`}
-                            data-chronology-link
-                        >
-                            <h2 id={`heading-${group.year}`}>{group.year}</h2>
-                        </a>
-                    </div>
+        <section class="chronology-section" aria-labelledby="heading-chronology">
+            <div class="chronology-section-heading">
+                <h2 id="heading-chronology">{t("archive.projects")}</h2>
+            </div>
 
-                    <div class="chronology-year-content">
-                        {group.items.map((item) => (
-                            <article
-                                class:list={[
-                                    "chronology-item",
-                                    { "chronology-item-no-image": !item.image },
-                                ]}
+            <div class="chronology">
+                {yearGroups.map((group) => (
+                    <section
+                        class="chronology-year"
+                        id={`year-${group.year}`}
+                        data-chronology-section
+                        aria-labelledby={`heading-${group.year}`}
+                    >
+                        <div class="chronology-year-marker">
+                            <a
+                                class="chronology-marker-link"
+                                href={`#year-${group.year}`}
+                                data-chronology-link
                             >
-                                <span
-                                    class="chronology-dot"
-                                    aria-hidden="true"
-                                ></span>
+                                <h2 id={`heading-${group.year}`}>{group.year}</h2>
+                            </a>
+                        </div>
 
-                                <a class="chronology-link" href={item.href}>
-                                    {item.image && (
-                                        <div class="chronology-image">
-                                            <img
-                                                src={item.image.src}
-                                                alt={item.title}
-                                                width={item.image.width}
-                                                height={item.image.height}
-                                                loading="lazy"
-                                                decoding="async"
-                                            />
-                                        </div>
-                                    )}
+                        <div class="chronology-year-content">
+                            {group.items.map((item) => (
+                                <article
+                                    class:list={[
+                                        "chronology-item",
+                                        { "chronology-item-no-image": !item.image },
+                                    ]}
+                                >
+                                    <span
+                                        class="chronology-dot"
+                                        aria-hidden="true"
+                                    ></span>
 
-                                    <div class="chronology-information">
-                                        <div class="chronology-meta">
-                                            <time
-                                                datetime={item.date.toISOString()}
-                                            >
-                                                {formatDate(item.date)}
-                                            </time>
-                                        </div>
-
-                                        <h3>{item.title}</h3>
-
-                                        <span class="chronology-type chronology-type-project">
-                                            {t("archive.project")}
-                                        </span>
-
-                                        {item.description && (
-                                            <p>{item.description}</p>
+                                    <a class="chronology-link" href={item.href}>
+                                        {item.image && (
+                                            <div class="chronology-image">
+                                                <img
+                                                    src={item.image.src}
+                                                    alt={item.title}
+                                                    width={item.image.width}
+                                                    height={item.image.height}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                />
+                                            </div>
                                         )}
 
-                                        {item.tags.length > 0 && (
-                                            <p class="chronology-tags">
-                                                {item.tags.join(", ")}
-                                            </p>
-                                        )}
-                                    </div>
-                                </a>
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            ))}
+                                        <div class="chronology-information">
+                                            <div class="chronology-meta">
+                                                <time
+                                                    datetime={item.date.toISOString()}
+                                                >
+                                                    {formatDate(item.date)}
+                                                </time>
+                                            </div>
 
-            {undatedItems.length > 0 && (
-                <section
-                    class="chronology-year chronology-year-undated"
-                    id="year-undated"
-                    data-chronology-section
-                    aria-labelledby="heading-undated"
-                >
-                    <div class="chronology-year-marker">
-                        <a
-                            class="chronology-marker-link"
-                            href="#year-undated"
-                            data-chronology-link
-                        >
-                            <h2 id="heading-undated">—</h2>
-                            <span>{t("archive.undated")}</span>
-                        </a>
-                    </div>
+                                            <h3>{item.title}</h3>
 
-                    <div class="chronology-year-content">
-                        {undatedItems.map((item) => (
-                            <article
-                                class:list={[
-                                    "chronology-item",
-                                    { "chronology-item-no-image": !item.image },
-                                ]}
+                                            {item.tags.length > 0 && (
+                                                <div class="chronology-tags">
+                                                    {item.tags.map((tag) => (
+                                                        <span class="chronology-tag">
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {item.description && (
+                                                <p>{item.description}</p>
+                                            )}
+                                        </div>
+                                    </a>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+                ))}
+
+                {undatedItems.length > 0 && (
+                    <section
+                        class="chronology-year chronology-year-undated"
+                        id="year-undated"
+                        data-chronology-section
+                        aria-labelledby="heading-undated"
+                    >
+                        <div class="chronology-year-marker">
+                            <a
+                                class="chronology-marker-link"
+                                href="#year-undated"
+                                data-chronology-link
                             >
-                                <span
-                                    class="chronology-dot"
-                                    aria-hidden="true"
-                                ></span>
+                                <h2 id="heading-undated">—</h2>
+                                <span>{t("archive.undated")}</span>
+                            </a>
+                        </div>
 
-                                <a class="chronology-link" href={item.href}>
-                                    {item.image && (
-                                        <div class="chronology-image">
-                                            <img
-                                                src={item.image.src}
-                                                alt={item.title}
-                                                width={item.image.width}
-                                                height={item.image.height}
-                                                loading="lazy"
-                                                decoding="async"
-                                            />
+                        <div class="chronology-year-content">
+                            {undatedItems.map((item) => (
+                                <article
+                                    class:list={[
+                                        "chronology-item",
+                                        { "chronology-item-no-image": !item.image },
+                                    ]}
+                                >
+                                    <span
+                                        class="chronology-dot"
+                                        aria-hidden="true"
+                                    ></span>
+
+                                    <a class="chronology-link" href={item.href}>
+                                        {item.image && (
+                                            <div class="chronology-image">
+                                                <img
+                                                    src={item.image.src}
+                                                    alt={item.title}
+                                                    width={item.image.width}
+                                                    height={item.image.height}
+                                                    loading="lazy"
+                                                    decoding="async"
+                                                />
+                                            </div>
+                                        )}
+
+                                        <div class="chronology-information">
+                                            <h3>{item.title}</h3>
+
+                                            {item.tags.length > 0 && (
+                                                <div class="chronology-tags">
+                                                    {item.tags.map((tag) => (
+                                                        <span class="chronology-tag">
+                                                            {tag}
+                                                        </span>
+                                                    ))}
+                                                </div>
+                                            )}
+
+                                            {item.description && (
+                                                <p>{item.description}</p>
+                                            )}
                                         </div>
-                                    )}
-
-                                    <div class="chronology-information">
-                                        <h3>{item.title}</h3>
-
-                                        <span class="chronology-type chronology-type-project">
-                                            {t("archive.project")}
-                                        </span>
-
-                                        {item.description && (
-                                            <p>{item.description}</p>
-                                        )}
-
-                                        {item.tags.length > 0 && (
-                                            <p class="chronology-tags">
-                                                {item.tags.join(", ")}
-                                            </p>
-                                        )}
-                                    </div>
-                                </a>
-                            </article>
-                        ))}
-                    </div>
-                </section>
-            )}
-        </div>
+                                    </a>
+                                </article>
+                            ))}
+                        </div>
+                    </section>
+                )}
+            </div>
+        </section>
     </div>
 </BaseLayout>
 
@@ -421,13 +436,15 @@ const yearGroups = years.map((year) => ({
         text-transform: uppercase;
     }
 
-    /* Colecciones: sección independiente de la cronología */
+    /* Colecciones */
 
     .collections-section {
         display: grid;
         grid-template-columns: 150px minmax(0, 1fr);
         column-gap: 3rem;
-        margin-bottom: 6rem;
+        margin-bottom: 0;
+        padding-bottom: 5rem;
+        border-bottom: 1px solid var(--border);
     }
 
     .collections-marker {
@@ -435,7 +452,8 @@ const yearGroups = years.map((year) => ({
         margin-bottom: 2rem;
     }
 
-    .collections-marker h2 {
+    .collections-marker h2,
+    .chronology-section-heading h2 {
         margin: 0;
         color: var(--text-1);
         font-size: clamp(2rem, 3vw, 3rem);
@@ -446,14 +464,37 @@ const yearGroups = years.map((year) => ({
 
     .collections-content {
         grid-column: 2;
-        display: flex;
-        flex-direction: column;
-        gap: 4rem;
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 2.5rem;
         min-width: 0;
         padding-left: 2.5rem;
+        align-items: start;
     }
 
-    /* Eje cronológico único */
+    /* Una sola galería: mismo formato que los proyectos */
+
+    .collections-content-single {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* Varias galerías: tarjetas compactas en dos columnas */
+
+    .collections-content:not(.collections-content-single) .chronology-link {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 1.25rem;
+    }
+
+    /* Sección de proyectos */
+
+    .chronology-section {
+        padding-top: 5rem;
+    }
+
+    .chronology-section-heading {
+        margin-bottom: 3rem;
+        padding-left: 0;
+    }
 
     .chronology {
         position: relative;
@@ -626,23 +667,27 @@ const yearGroups = years.map((year) => ({
         letter-spacing: -0.035em;
     }
 
-    .chronology-type {
-        display: inline-block;
+    .chronology-tags {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.45rem;
         margin-top: 0.75rem;
+    }
+
+    .chronology-tag {
+        display: inline-block;
         padding: 0.35rem 0.6rem;
-        border: 1px solid currentColor;
+        border: 1px solid var(--border);
+        color: var(--text-2);
         font-size: 0.72rem;
-        font-weight: 700;
+        font-weight: 600;
         line-height: 1;
-        letter-spacing: 0.1em;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
     }
 
-    .chronology-type-project {
-        color: #1e3a8a;
-    }
-
     .chronology-type-gallery {
+        border-color: #456c44;
         color: #456c44;
     }
 
@@ -651,13 +696,6 @@ const yearGroups = years.map((year) => ({
         color: var(--text-2);
         font-size: 0.9rem;
         line-height: 1.6;
-    }
-
-    .chronology-information .chronology-tags {
-        margin-top: 0.5rem;
-        font-size: 0.75rem;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
     }
 
     /* Elementos sin imagen */
@@ -678,6 +716,10 @@ const yearGroups = years.map((year) => ({
         .collections-section {
             grid-template-columns: 110px minmax(0, 1fr);
             column-gap: 2rem;
+        }
+
+        .chronology-section-heading {
+            padding-left: 0;
         }
 
         .chronology-year {
@@ -716,7 +758,7 @@ const yearGroups = years.map((year) => ({
         .collections-section {
             grid-template-columns: 1fr;
             gap: 1.5rem;
-            margin-bottom: 4rem;
+            padding-bottom: 3.5rem;
         }
 
         .collections-marker {
@@ -724,13 +766,24 @@ const yearGroups = years.map((year) => ({
             padding-left: 1.5rem;
         }
 
-        .collections-marker h2 {
+        .collections-marker h2,
+        .chronology-section-heading h2 {
             font-size: 2rem;
         }
 
         .collections-content {
             grid-column: 1;
+            grid-template-columns: 1fr;
             gap: 2.75rem;
+            padding-left: 1.5rem;
+        }
+
+        .chronology-section {
+            padding-top: 3.5rem;
+        }
+
+        .chronology-section-heading {
+            margin-bottom: 2rem;
             padding-left: 1.5rem;
         }
 
@@ -783,7 +836,7 @@ const yearGroups = years.map((year) => ({
             font-size: 1.5rem;
         }
 
-        .chronology-type {
+        .chronology-tag {
             padding: 0.32rem 0.5rem;
             font-size: 0.68rem;
         }

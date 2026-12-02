@@ -54,6 +54,8 @@ const galleryImages = workImages
     url: mediaUrl(image.path),
   }));
 
+const sliderImages = galleryImages;
+
 function getMarkdownImage(props) {
   const rawSrc =
     typeof props.src === 'string'
@@ -84,8 +86,10 @@ function getMarkdownImage(props) {
   });
 
   if (!image) {
+    const filename = normalizedSrc.split('/').pop();
+
     throw new Error(
-      `Imagen no encontrada en el manifiesto del proyecto "${slug}": ${rawSrc}`
+      `No se encontró en el manifiesto la imagen Markdown "${filename}" del proyecto "${slug}".`
     );
   }
 
@@ -101,89 +105,133 @@ function getMarkdownImage(props) {
   title={`${work.data.title} | Marta Rodriguez Palau`}
   description={descriptions.join(' ')}
 >
-  <div class="work-detail-page">
+  {isGallery && (
+    <div class="site-container gallery-page-header">
+      <header class="selected-header">
+        <h1>{work.data.title}</h1>
+
+        <button
+          id="toggle-gallery-btn"
+          class="toggle-gallery-btn"
+          aria-label="Cambiar a vista de tira"
+          aria-pressed="true"
+          title="Ver tira de imágenes"
+          type="button"
+        >
+          <svg
+            id="icon-grid"
+            style="display: none;"
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="7" height="7" />
+            <rect x="14" y="3" width="7" height="7" />
+            <rect x="14" y="14" width="7" height="7" />
+            <rect x="3" y="14" width="7" height="7" />
+          </svg>
+
+          <svg
+            id="icon-slider"
+            xmlns="http://www.w3.org/2000/svg"
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+          </svg>
+        </button>
+      </header>
+    </div>
+  )}
+
+  <div
+    id="work-gallery-container"
+    data-initial-view={isGallery ? 'mosaic' : 'slider'}
+  >
     <div
-      id="work-gallery-container"
-      class="work-gallery-container"
+      class="slider-container"
+      id="slider-container"
+      data-pswp-active={!isGallery ? 'true' : 'false'}
+      style={isGallery ? 'display: none;' : undefined}
     >
-      <div
-        id="slider-container"
-        class="slider-container"
-        data-pswp-active="true"
-      >
-        <div class="slider-track">
-          {galleryImages.map((image, index) => (
+      <div class="slider-track" id="slider-track">
+        {sliderImages.map((img, index) => (
+          <a
+            href={img.url}
+            class="slider-item"
+            data-pswp-width={img.width}
+            data-pswp-height={img.height}
+          >
+            <img
+              src={img.url}
+              alt={`${work.data.title} — ${index + 1}`}
+              width={img.width}
+              height={img.height}
+              loading={index === 0 ? 'eager' : 'lazy'}
+            />
+          </a>
+        ))}
+      </div>
+    </div>
+
+    <div
+      class="mosaic-container"
+      id="mosaic-container"
+      data-pswp-active={isGallery ? 'true' : 'false'}
+      style={!isGallery ? 'display: none;' : undefined}
+    >
+      <div class="site-container mosaic-inner">
+        <div
+          id="work-mosaic-gallery"
+          class="justified-gallery"
+        >
+          {galleryImages.map((img) => (
             <a
-              href={image.url}
-              class="slider-item"
-              data-pswp-width={image.width}
-              data-pswp-height={image.height}
-              data-pswp-target={`image-${index}`}
+              href={img.url}
+              class="post-gallery-item gallery-item work-mosaic-item"
+              data-pswp-width={img.width}
+              data-pswp-height={img.height}
             >
               <img
-                src={image.url}
-                alt={`${work.data.title} — ${index + 1}`}
-                width={image.width}
-                height={image.height}
+                src={img.url}
+                alt={`${work.data.title}`}
+                width={img.width}
+                height={img.height}
                 loading="lazy"
               />
             </a>
           ))}
         </div>
       </div>
-
-      <div
-        id="mosaic-container"
-        class="mosaic-container"
-        data-pswp-active="false"
-        style="display: none;"
-      >
-        <div class="site-container mosaic-inner">
-          <div
-            id="work-mosaic-gallery"
-            class="justified-grid justified-gallery"
-          >
-            {galleryImages.map((image, index) => (
-              <a
-                href={image.url}
-                class="grid-item gallery-item"
-                data-pswp-width={image.width}
-                data-pswp-height={image.height}
-                data-pswp-target={`image-${index}`}
-              >
-                <img
-                  src={image.url}
-                  alt={`${work.data.title} — ${index + 1}`}
-                  width={image.width}
-                  height={image.height}
-                  loading="lazy"
-                />
-              </a>
-            ))}
-          </div>
-        </div>
-      </div>
     </div>
+  </div>
 
-    <div
-      class:list={[
-        'site-container',
-        'work-layout',
-        { 'gallery-info-layout': isGallery },
-      ]}
-    >
-      <aside class="work-sidebar">
-        <div class="work-sidebar-inner">
+  {!isGallery && (
+    <div class="site-container">
+      <article class="work-layout">
+        <aside class="work-sidebar">
           <div class="sidebar-header">
             <h1>{work.data.title}</h1>
 
             <button
               id="toggle-gallery-btn"
-              class="view-button"
-              type="button"
-              aria-label="Cambiar a vista mosaico"
-              title="Cambiar a vista mosaico"
+              class="toggle-gallery-btn"
+              aria-label="Cambiar a vista de mosaico"
               aria-pressed="false"
+              title="Ver mosaico"
+              type="button"
             >
               <svg
                 id="icon-grid"
@@ -205,6 +253,7 @@ function getMarkdownImage(props) {
 
               <svg
                 id="icon-slider"
+                style="display: none;"
                 xmlns="http://www.w3.org/2000/svg"
                 width="20"
                 height="20"
@@ -214,40 +263,32 @@ function getMarkdownImage(props) {
                 stroke-width="1.5"
                 stroke-linecap="round"
                 stroke-linejoin="round"
-                style="display: none;"
               >
                 <rect x="3" y="3" width="18" height="18" rx="2" />
               </svg>
             </button>
           </div>
 
-          {!isGallery && (
-            <>
-              {work.data.date && (
-                <p class="work-year">
-                  {work.data.date.getFullYear()}
-                </p>
-              )}
-
-              {work.data.tags?.length > 0 && (
-                <Tags tags={work.data.tags} />
-              )}
-
-              <Expos cv={work.data.cv} />
-
-              {englishSummary && (
-                <Disclosure
-                  title={t('englishSummary')}
-                  content={englishSummary}
-                />
-              )}
-            </>
+          {work.data.date && (
+            <p class="work-year">
+              {work.data.date.getFullYear()}
+            </p>
           )}
-        </div>
-      </aside>
 
-      {!isGallery && (
-        <main class="work-main">
+          {work.data.tags?.length > 0 && (
+            <Tags tags={work.data.tags} />
+          )}
+
+          <Expos cv={work.data.cv} />
+
+          {englishSummary && (
+            <Disclosure title={t('englishSummary')}>
+              <p>{englishSummary}</p>
+            </Disclosure>
+          )}
+        </aside>
+
+        <div class="work-main">
           {descriptions.length > 0 && (
             <div class="work-description">
               {descriptions.map((paragraph) => (
@@ -256,7 +297,7 @@ function getMarkdownImage(props) {
             </div>
           )}
 
-          <div class="work-content prose">
+          <div class="prose">
             <Content
               components={{
                 img: (props) => {
@@ -266,28 +307,63 @@ function getMarkdownImage(props) {
                     <img
                       src={image.src}
                       alt={props.alt ?? ''}
+                      title={props.title}
                       width={image.width}
                       height={image.height}
                       loading="lazy"
+                      style="width: 100%; height: auto; border-radius: 0; margin: 2rem 0;"
                     />
                   );
                 },
               }}
             />
           </div>
-        </main>
-      )}
+        </div>
+      </article>
     </div>
-  </div>
+  )}
 </BaseLayout>
 
 <style>
-  .work-gallery-container {
+  /* =====================================================
+     GALERÍA — CONTENEDOR GENERAL
+     ===================================================== */
+
+  #work-gallery-container {
     width: 100%;
+    margin-bottom: 3rem;
+  }
+
+  .gallery-page-header {
+    padding-top: 0;
+    padding-bottom: 1.5rem;
+  }
+
+  .gallery-page-header .selected-header {
+    display: flex;
+    align-items: center;
+    justify-content: center;
     position: relative;
   }
 
-  /* Vista tira: escritorio */
+  .gallery-page-header .selected-header h1 {
+    margin: 0;
+    color: var(--text-1);
+    font-size: 2.5rem;
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.035em;
+    text-align: center;
+  }
+
+  .gallery-page-header .toggle-gallery-btn {
+    position: absolute;
+    right: 0;
+  }
+
+  /* =====================================================
+     VISTA 1 — TIRA HORIZONTAL
+     ===================================================== */
 
   .slider-container {
     width: 100%;
@@ -303,18 +379,22 @@ function getMarkdownImage(props) {
 
   .slider-track {
     display: flex;
+    align-items: center;
     width: max-content;
     min-width: 100%;
     height: min(72vh, 760px);
     gap: 8px;
     padding: 0 8px;
+    box-sizing: border-box;
   }
 
   .slider-item {
     display: block;
-    height: 100%;
     flex: 0 0 auto;
+    height: 100%;
     overflow: hidden;
+    cursor: zoom-in;
+    text-decoration: none;
   }
 
   .slider-item img {
@@ -325,7 +405,9 @@ function getMarkdownImage(props) {
     object-fit: contain;
   }
 
-  /* Vista mosaico */
+  /* =====================================================
+     VISTA 2 — MOSAICO JUSTIFICADO
+     ===================================================== */
 
   .mosaic-container {
     width: 100%;
@@ -337,31 +419,26 @@ function getMarkdownImage(props) {
   }
 
   .justified-gallery {
+    position: relative;
+    display: block;
     width: 100%;
   }
 
-  /* Información del proyecto */
-
-  .work-layout {
-    display: grid;
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
-    gap: clamp(2rem, 5vw, 5rem);
-    padding-top: 3rem;
-    padding-bottom: 5rem;
+  .work-mosaic-item {
+    display: block;
+    cursor: zoom-in;
   }
 
-  .gallery-info-layout {
-    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+  .work-mosaic-item img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
   }
 
-  .work-sidebar {
-    min-width: 0;
-  }
-
-  .work-sidebar-inner {
-    position: sticky;
-    top: 100px;
-  }
+  /* =====================================================
+     BOTÓN DE CAMBIO DE VISTA
+     ===================================================== */
 
   .sidebar-header {
     display: flex;
@@ -372,34 +449,58 @@ function getMarkdownImage(props) {
   }
 
   .work-sidebar h1 {
-    margin: 0;
     font-size: 2.5rem;
     font-weight: 600;
     line-height: 1.1;
-    letter-spacing: -0.035em;
+    margin: 0;
+    color: var(--text-1);
   }
 
-  .view-button {
-    flex-shrink: 0;
-    display: inline-flex;
+  .toggle-gallery-btn {
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--text-1);
+    padding: 0.5rem;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: background 0.2s ease, opacity 0.2s ease;
+    display: flex;
     align-items: center;
     justify-content: center;
-    padding: 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: 4px;
-    background: transparent;
-    color: var(--text-1);
-    cursor: pointer;
-    transition: background 180ms ease;
+    flex-shrink: 0;
   }
 
-  .view-button:hover {
+  .toggle-gallery-btn:hover {
     background: var(--surface-2);
   }
 
+  .toggle-gallery-btn svg {
+    display: block;
+  }
+
+  /* =====================================================
+     CONTENIDO EDITORIAL
+     ===================================================== */
+
+  .work-layout {
+    display: grid;
+    grid-template-columns: minmax(220px, 280px) minmax(0, 1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    padding: 2rem 0 6rem;
+  }
+
+  .work-sidebar {
+    position: sticky;
+    top: 100px;
+    align-self: start;
+    min-width: 0;
+  }
+
   .work-year {
-    margin: 0 0 1.25rem;
+    display: block;
+    font-size: 1.1rem;
     color: var(--text-2);
+    margin: 0 0 1.25rem;
   }
 
   .work-description {
@@ -410,70 +511,99 @@ function getMarkdownImage(props) {
     margin: 0 0 1rem;
   }
 
-  .work-content {
+  .work-main {
     min-width: 0;
   }
 
-  .work-content img {
+  .work-main .prose {
+    min-width: 0;
+  }
+
+  .work-main img {
     display: block;
     max-width: 100%;
     height: auto;
   }
 
-  /* Móvil: una imagen por pantalla */
+  /* =====================================================
+     RESPONSIVE
+     ===================================================== */
 
-  @media (max-width: 800px) {
+  @media (max-width: 900px) {
+    .work-layout {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding-bottom: 4rem;
+    }
+
+    .work-sidebar {
+      position: static;
+    }
+
+    .slider-container {
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+    }
+
     .slider-track {
-      display: flex;
       width: 100%;
       min-width: 100%;
-      height: 55vh;
+      height: 50vh;
       gap: 0;
       padding: 0;
     }
 
     .slider-item {
-      display: flex;
       flex: 0 0 100%;
       width: 100%;
       height: 100%;
-      align-items: center;
+      display: flex;
       justify-content: center;
+      align-items: center;
       padding: 1rem;
+      box-sizing: border-box;
       scroll-snap-align: center;
     }
 
-    .slider-container {
-      scroll-snap-type: x mandatory;
-    }
-
     .slider-item img {
-      width: 100%;
-      height: 100%;
+      width: auto;
+      height: auto;
       max-width: 100%;
+      max-height: 100%;
       object-fit: contain;
     }
 
-    .work-layout {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-      padding-top: 2rem;
+    .mosaic-inner {
+      padding-top: 1rem;
+      padding-bottom: 1rem;
     }
 
-    .gallery-info-layout {
-      grid-template-columns: 1fr;
-    }
-
-    .work-sidebar-inner {
-      position: static;
+    .work-description {
+      font-size: 1.2rem;
     }
 
     .sidebar-header {
+      flex-direction: row;
       align-items: center;
     }
 
-    .mosaic-inner {
-      padding: 1rem;
+    .work-sidebar h1 {
+      font-size: 2rem;
+    }
+
+    .gallery-page-header {
+      padding-bottom: 1rem;
+    }
+
+    .gallery-page-header .selected-header h1 {
+      font-size: 2rem;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .slider-container {
+      scroll-behavior: auto;
     }
   }
 </style>
@@ -482,44 +612,49 @@ function getMarkdownImage(props) {
   import { initJustifiedGallery } from '../../scripts/gallery.js';
 
   let cleanupGallery = null;
-  let isMosaic = false;
+  let toggleHandler = null;
 
-  function setActiveView(nextIsMosaic) {
-    const slider = document.getElementById('slider-container');
-    const mosaic = document.getElementById('mosaic-container');
-    const toggleButton = document.getElementById('toggle-gallery-btn');
+  function setActiveView(isMosaic) {
+    const sliderContainer = document.getElementById('slider-container');
+    const mosaicContainer = document.getElementById('mosaic-container');
+    const toggleBtn = document.getElementById('toggle-gallery-btn');
+
     const iconGrid = document.getElementById('icon-grid');
     const iconSlider = document.getElementById('icon-slider');
 
-    if (!slider || !mosaic || !toggleButton) return;
+    if (
+      !sliderContainer ||
+      !mosaicContainer ||
+      !toggleBtn ||
+      !iconGrid ||
+      !iconSlider
+    ) {
+      return;
+    }
 
-    isMosaic = nextIsMosaic;
+    sliderContainer.style.display = isMosaic ? 'none' : '';
+    mosaicContainer.style.display = isMosaic ? 'block' : 'none';
+
+    sliderContainer.dataset.pswpActive = String(!isMosaic);
+    mosaicContainer.dataset.pswpActive = String(isMosaic);
+
+    iconGrid.style.display = isMosaic ? 'none' : 'block';
+    iconSlider.style.display = isMosaic ? 'block' : 'none';
+
+    toggleBtn.setAttribute('aria-pressed', String(isMosaic));
+    toggleBtn.setAttribute(
+      'aria-label',
+      isMosaic
+        ? 'Cambiar a vista de tira'
+        : 'Cambiar a vista de mosaico'
+    );
+
+    toggleBtn.title = isMosaic
+      ? 'Ver tira de imágenes'
+      : 'Ver mosaico';
 
     cleanupGallery?.();
     cleanupGallery = null;
-
-    slider.style.display = isMosaic ? 'none' : '';
-    mosaic.style.display = isMosaic ? '' : 'none';
-
-    slider.dataset.pswpActive = String(!isMosaic);
-    mosaic.dataset.pswpActive = String(isMosaic);
-
-    if (iconGrid) {
-      iconGrid.style.display = isMosaic ? 'none' : '';
-    }
-
-    if (iconSlider) {
-      iconSlider.style.display = isMosaic ? '' : 'none';
-    }
-
-    toggleButton.setAttribute('aria-pressed', String(isMosaic));
-
-    const label = isMosaic
-      ? 'Cambiar a vista tira'
-      : 'Cambiar a vista mosaico';
-
-    toggleButton.setAttribute('aria-label', label);
-    toggleButton.setAttribute('title', label);
 
     if (isMosaic) {
       const gallery = document.getElementById('work-mosaic-gallery');
@@ -536,12 +671,32 @@ function getMarkdownImage(props) {
   }
 
   function initWorkGallery() {
-    const toggleButton = document.getElementById('toggle-gallery-btn');
+    const galleryContainer = document.getElementById(
+      'work-gallery-container'
+    );
 
-    if (!toggleButton) return;
+    const sliderContainer = document.getElementById('slider-container');
+    const mosaicContainer = document.getElementById('mosaic-container');
+    const toggleBtn = document.getElementById('toggle-gallery-btn');
 
-    toggleButton.onclick = () => {
-      setActiveView(!isMosaic);
+    if (
+      !galleryContainer ||
+      !sliderContainer ||
+      !mosaicContainer ||
+      !toggleBtn
+    ) {
+      return;
+    }
+
+    if (toggleHandler) {
+      toggleBtn.removeEventListener('click', toggleHandler);
+    }
+
+    toggleHandler = () => {
+      const isMosaicVisible =
+        mosaicContainer.dataset.pswpActive === 'true';
+
+      setActiveView(!isMosaicVisible);
 
       window.scrollTo({
         top: 0,
@@ -549,19 +704,29 @@ function getMarkdownImage(props) {
       });
     };
 
-    setActiveView(false);
+    toggleBtn.addEventListener('click', toggleHandler);
+
+    const initialView =
+      galleryContainer.dataset.initialView === 'mosaic';
+
+    setActiveView(initialView);
   }
 
   function cleanupWorkGallery() {
     cleanupGallery?.();
     cleanupGallery = null;
+
+    const toggleBtn = document.getElementById('toggle-gallery-btn');
+
+    if (toggleBtn && toggleHandler) {
+      toggleBtn.removeEventListener('click', toggleHandler);
+    }
+
+    toggleHandler = null;
   }
 
-  document.removeEventListener('astro:before-swap', cleanupWorkGallery);
-  document.addEventListener('astro:before-swap', cleanupWorkGallery);
-
-  document.removeEventListener('astro:page-load', initWorkGallery);
   document.addEventListener('astro:page-load', initWorkGallery);
+  document.addEventListener('astro:before-swap', cleanupWorkGallery);
 
   initWorkGallery();
 </script>
