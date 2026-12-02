@@ -6,7 +6,6 @@ exposicions:
   - "Exposición colectiva, Centro Y, Barcelona, 2022"
   - "MARE Foto 2026"
 
-
 premis:
   - "Premio X, 2021"
 

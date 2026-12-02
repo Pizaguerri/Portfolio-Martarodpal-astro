@@ -4,4 +4,4 @@ type: "page"
 layout: "single"
 ---
 
-**Escriu-me per a encàrrecs o qualsevol proposta, en parlem**
+**Escriu-me per a encàrrecs o qualsevol proposta :)**
