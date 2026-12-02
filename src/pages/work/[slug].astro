@@ -45,7 +45,7 @@ const isCover = (path) => {
 };
 
 const galleryImages = workImages
-  .filter((image) => isGallery || !isCover(image.path))
+  .filter((image) => !isCover(image.path))
   .sort((a, b) =>
     a.path.localeCompare(b.path, undefined, { numeric: true })
   )
